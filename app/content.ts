@@ -15,7 +15,7 @@ export const content = {
     lightweightDesc:
       "gzipped. That's 1/10 the size of Redux. Zero bloat, zero dependencies.",
 
-    fastTitle: "Fast",
+    fastTitle: "Intelligent State Detection",
     fastDesc:
       "Selective subscriptions eliminate unnecessary re-renders. Components only update when their specific state slice changes.",
     fastUpdated: "✓ Updated",
@@ -104,7 +104,7 @@ export const content = {
     lightweightDesc:
       "gzip 압축 시. Redux의 1/10 크기. 불필요한 코드 제로, 의존성 제로.",
 
-    fastTitle: "번개처럼 빠름",
+    fastTitle: "지능형 상태 감지",
     fastDesc:
       "선택적 구독으로 불필요한 리렌더링을 제거합니다. 컴포넌트는 특정 상태 조각이 변경될 때만 업데이트됩니다.",
     fastUpdated: "✓ 업데이트됨",
