@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { content, type Language } from "./content";
 
 export default function Home() {
   const [isDark, setIsDark] = useState(false);
+  const [showCatus, setShowCatus] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,10 +17,40 @@ export default function Home() {
     };
 
     window.addEventListener("scroll", handleScroll);
-    handleScroll(); // 초기 상태 체크
+    handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setShowCatus((prev) => !prev);
+    }, 8000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const [language, setLanguage] = useState<Language>("ENG");
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+
+  const t = content[language];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".language-dropdown")) {
+        setIsLanguageOpen(false);
+      }
+    };
+
+    if (isLanguageOpen) {
+      document.addEventListener("click", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, [isLanguageOpen]);
 
   return (
     <div className="min-h-screen text-text-primary">
@@ -29,20 +61,86 @@ export default function Home() {
             : "bg-bg-surface-raised/10 backdrop-blur-sm"
         }`}
       >
-        <div className="flex gap-2 text-2xl font-semibold text-[#f8f6f5]">
-          <img src="/Statio-Catus.svg" alt="Statio Logo" />
+        <div className="flex gap-2 text-2xl font-semibold text-[#f8f6f5] cursor-pointer">
+          <div className="relative w-8 h-8 perspective-1000">
+            <img
+              src="/Statio-Catus.svg"
+              alt="Statio Logo"
+              className={`absolute inset-0 transition-all duration-1000 ${
+                showCatus ? "opacity-100 rotate-y-0" : "opacity-0 rotate-y-180"
+              }`}
+              style={{
+                backfaceVisibility: "hidden",
+                transform: showCatus ? "rotateY(0deg)" : "rotateY(180deg)",
+              }}
+            />
+            <img
+              src="/Statio-Text.svg"
+              alt="Statio Logo"
+              className={`absolute inset-0 transition-all duration-1000 ${
+                showCatus ? "opacity-0 -rotate-y-180" : "opacity-100 rotate-y-0"
+              }`}
+              style={{
+                backfaceVisibility: "hidden",
+                transform: showCatus ? "rotateY(-180deg)" : "rotateY(0deg)",
+              }}
+            />
+          </div>
           <div>
             Statio<span className="text-[14px]">.docs</span>
           </div>
         </div>
         <div className="flex gap-6 text-[#F8F7F5]">
-          <div className="flex gap-1.5 items-center font-medium text-base">
+          <a
+            className="flex gap-1.5 items-center font-medium text-base cursor-pointer hover:underline"
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img className="w-5 h-5" src="/Docs.svg" alt="Statio Logo" />{" "}
             Documantation
-          </div>
-          <div className="flex gap-1.5 items-center font-medium text-base">
+          </a>
+          <a
+            className="flex gap-1.5 items-center font-medium text-base cursor-pointer hover:underline"
+            href="https://github.com/bbibbaroni/Statio"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img className="w-5 h-5" src="/Github.svg" alt="Statio Logo" />{" "}
-            Github
+            Gtihub
+          </a>
+          <div className="relative language-dropdown self-center">
+            <div
+              className="flex gap-1.5 items-center font-medium text-base cursor-pointer hover:underline"
+              onClick={() => setIsLanguageOpen(!isLanguageOpen)}
+            >
+              <img className="w-5 h-5" src="/Language.svg" alt="Language" />{" "}
+              {language}
+            </div>
+            {isLanguageOpen && (
+              <div
+                className={`absolute right-0 mt-2 w-24 border border-stroke/20 rounded-lg shadow-lg overflow-hidden z-30 bg-bg-inverse flex ${language === "ENG" ? "flex-col-reverse" : "flex-col"} ${isDark ? "bg-[#1C1917]/95" : "bg-bg-surface-raised/10"}`}
+              >
+                <button
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-bg-mute/30 transition-colors"
+                  onClick={() => {
+                    setLanguage("KOR");
+                    setIsLanguageOpen(false);
+                  }}
+                >
+                  KOR
+                </button>
+                <button
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-bg-mute/30 transition-colors"
+                  onClick={() => {
+                    setLanguage("ENG");
+                    setIsLanguageOpen(false);
+                  }}
+                >
+                  ENG
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -63,11 +161,9 @@ export default function Home() {
             </h1>
 
             <p className="text-xl text-[#F1EFE9] mb-10 leading-normal">
-              Statio is an extremely lightweight, lightning-fast state
-              management library for React.
+              {t.heroSubtitle}
               <br />
-              Zero unnecessary re-renders. Full TypeScript support. Productive
-              in 5 minutes.
+              {t.heroDescription}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
@@ -99,8 +195,7 @@ export default function Home() {
             Why Statio?
           </h2>
           <p className="text-lg text-text-body text-center mb-16 max-w-2xl mx-auto">
-            Built for developers who value performance, simplicity, and type
-            safety.
+            {t.whySubtitle}
           </p>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -108,15 +203,14 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
               <h3 className="text-xl font-semibold mb-3">
-                Extremely Lightweight
+                {t.lightweightTitle}
               </h3>
               <p className="text-text-body mb-4">
                 Only{" "}
                 <span className="font-mono font-semibold text-text-primary">
                   2.1kB
                 </span>{" "}
-                gzipped. That's 1/10 the size of Redux. Zero bloat, zero
-                dependencies.
+                {t.lightweightDesc}
               </p>
               <div className="flex items-center gap-2 text-sm font-mono">
                 <div className="flex-1 h-2 bg-blue-500 rounded"></div>
@@ -134,28 +228,29 @@ export default function Home() {
             {/* Fast */}
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
-              <h3 className="text-xl font-semibold mb-3">Lightning Fast</h3>
-              <p className="text-text-body mb-4">
-                Selective subscriptions eliminate unnecessary re-renders.
-                Components only update when their specific state slice changes.
-              </p>
+              <h3 className="text-xl font-semibold mb-3">{t.fastTitle}</h3>
+              <p className="text-text-body mb-4">{t.fastDesc}</p>
               <div className="space-y-2 text-sm font-mono">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-green-500"></div>
                   <span className="text-text-body">Component A</span>
                   <span className="text-green-600 dark:text-emerald-700 ml-auto">
-                    ✓ Updated
+                    {t.fastUpdated}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-bg-mute"></div>
                   <span className="text-text-body">Component B</span>
-                  <span className="text-text-secondary ml-auto">Skipped</span>
+                  <span className="text-text-secondary ml-auto">
+                    {t.fastSkipped}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-bg-mute"></div>
                   <span className="text-text-body">Component C</span>
-                  <span className="text-text-secondary ml-auto">Skipped</span>
+                  <span className="text-text-secondary ml-auto">
+                    {t.fastSkipped}
+                  </span>
                 </div>
               </div>
             </div>
@@ -163,11 +258,8 @@ export default function Home() {
             {/* Intuitive */}
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
-              <h3 className="text-xl font-semibold mb-3">Intuitive API</h3>
-              <p className="text-text-body mb-4">
-                Simple mental model. No boilerplate, no actions, no reducers.
-                Just state and updates. Productive in under 5 minutes.
-              </p>
+              <h3 className="text-xl font-semibold mb-3">{t.intuitiveTitle}</h3>
+              <p className="text-text-body mb-4">{t.intuitiveDesc}</p>
               <pre className="text-xs font-mono bg-bg-surface-sunken p-3 rounded border border-stroke overflow-x-auto">
                 <code>
                   <span className="text-violet-600">const</span>{" "}
@@ -192,25 +284,21 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
               <h3 className="text-xl font-semibold mb-3">
-                Powerful Middleware
+                {t.middlewareTitle}
               </h3>
-              <p className="text-text-body mb-4">
-                Highly extensible architecture. Add persistence, devtools,
-                logging, or custom middleware. Scales from prototypes to
-                production.
-              </p>
+              <p className="text-text-body mb-4">{t.middlewareDesc}</p>
               <div className="flex flex-col gap-2 text-sm">
                 <div className="flex items-center gap-2 text-text-body">
                   <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                  <span>Persist middleware</span>
+                  <span>{t.middlewarePersist}</span>
                 </div>
                 <div className="flex items-center gap-2 text-text-body">
                   <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                  <span>DevTools integration</span>
+                  <span>{t.middlewareDevtools}</span>
                 </div>
                 <div className="flex items-center gap-2 text-text-body">
                   <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                  <span>Custom interceptors</span>
+                  <span>{t.middlewareCustom}</span>
                 </div>
               </div>
             </div>
@@ -218,11 +306,10 @@ export default function Home() {
             {/* TypeScript */}
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
-              <h3 className="text-xl font-semibold mb-3">TypeScript First</h3>
-              <p className="text-text-body mb-4">
-                Built with TypeScript from the ground up. Full type inference,
-                autocomplete, and compile-time safety out of the box.
-              </p>
+              <h3 className="text-xl font-semibold mb-3">
+                {t.typescriptTitle}
+              </h3>
+              <p className="text-text-body mb-4">{t.typescriptDesc}</p>
               <pre className="text-xs font-mono bg-bg-surface-sunken p-3 rounded border border-stroke overflow-x-auto">
                 <code>
                   <span className="text-violet-600">type</span>{" "}
@@ -231,9 +318,7 @@ export default function Home() {
                   <span className="text-stone-400">number</span>
                   {" }"}
                   {"\n"}
-                  <span className="text-slate-600">
-                    // Full type inference ✓
-                  </span>
+                  <span className="text-slate-600">{t.typescriptComment}</span>
                 </code>
               </pre>
             </div>
@@ -241,14 +326,15 @@ export default function Home() {
             {/* Architecture */}
             <div className="p-6 rounded-xl border border-stroke hover:border-stroke-strong transition-colors">
               <div className="text-4xl mb-4"></div>
-              <h3 className="text-xl font-semibold mb-3">Smart Architecture</h3>
-              <p className="text-text-body mb-4">
-                Subscription-based updates with automatic dependency tracking.
-                No manual optimization needed.
-              </p>
+              <h3 className="text-xl font-semibold mb-3">
+                {t.architectureTitle}
+              </h3>
+              <p className="text-text-body mb-4">{t.architectureDesc}</p>
               <div className="text-sm space-y-1 font-mono text-text-body">
-                <div>State → Selector → Component</div>
-                <div className="text-text-disabled">└─ Auto-tracked deps</div>
+                <div>{t.architectureFlow}</div>
+                <div className="text-text-disabled">
+                  {t.architectureTracked}
+                </div>
               </div>
             </div>
           </div>
@@ -265,14 +351,14 @@ export default function Home() {
             Developer Experience
           </h2>
           <p className="text-lg text-text-body text-center mb-16 max-w-2xl mx-auto">
-            Clean API. Full type safety. Zero configuration.
+            {t.dxSubtitle}
           </p>
 
           <div className="flex flex-col lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
             {/* Installation */}
             <div className="box-border">
               <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-4">
-                Installation
+                {t.installation}
               </h3>
               <pre className="bg-bg-surface p-6 rounded-xl border border-stroke overflow-x-auto flex-1">
                 <code className="text-sm font-mono">
@@ -285,7 +371,7 @@ export default function Home() {
             {/* Create Store */}
             <div>
               <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-4">
-                Global Store
+                {t.globalStore}
               </h3>
               <pre className="bg-bg-surface p-6 rounded-xl border border-stroke overflow-x-auto">
                 <code className="text-sm font-mono">
@@ -346,7 +432,7 @@ export default function Home() {
             {/* Use in Components */}
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-4">
-                Use in Components
+                {t.useInComponents}
               </h3>
               <pre className="bg-bg-surface p-6 rounded-xl border border-stroke overflow-x-auto">
                 <code className="text-sm font-mono">
@@ -436,7 +522,7 @@ export default function Home() {
             {/* TypeScript Inference */}
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-4">
-                TypeScript Inference
+                {t.typescriptInference}
               </h3>
               <pre className="bg-bg-surface p-6 rounded-xl border border-stroke overflow-x-auto">
                 <code className="text-sm font-mono">
@@ -505,18 +591,11 @@ export default function Home() {
                   {"\n"}
                   {"}"}
                   {"\n\n"}
-                  <span className="text-slate-600">
-                    // count is automatically inferred as number type
-                  </span>
+                  <span className="text-slate-600">{t.tsComment1}</span>
                   {"\n"}
-                  <span className="text-slate-600">
-                    // user is automatically inferred as{" "}
-                    {"{ name: string; age: number }"} type
-                  </span>
+                  <span className="text-slate-600">{t.tsComment2}</span>
                   {"\n"}
-                  <span className="text-slate-600">
-                    // Perfect type safety without explicit type definitions
-                  </span>
+                  <span className="text-slate-600">{t.tsComment3}</span>
                 </code>
               </pre>
             </div>
@@ -531,15 +610,12 @@ export default function Home() {
             Performance & Architecture
           </h2>
           <p className="text-lg text-text-body text-center mb-16 max-w-2xl mx-auto">
-            Designed to eliminate unnecessary re-renders through selective
-            subscriptions.
+            {t.performanceSubtitle}
           </p>
 
           <div className="max-w-4xl mx-auto">
             <div className="bg-bg-surface-sunken p-8 md:p-12 rounded-2xl border border-stroke">
-              <h3 className="text-xl font-semibold mb-6">
-                How Statio Avoids Unnecessary Re-renders
-              </h3>
+              <h3 className="text-xl font-semibold mb-6">{t.performanceHow}</h3>
 
               <div className="space-y-8">
                 <div>
@@ -548,13 +624,8 @@ export default function Home() {
                       1
                     </div>
                     <div>
-                      <h4 className="font-semibold mb-2">
-                        Selector-Based Subscriptions
-                      </h4>
-                      <p className="text-text-body text-sm">
-                        Components subscribe only to the specific state slices
-                        they need via selector functions.
-                      </p>
+                      <h4 className="font-semibold mb-2">{t.step1Title}</h4>
+                      <p className="text-text-body text-sm">{t.step1Desc}</p>
                     </div>
                   </div>
                   <pre className="bg-bg-surface p-4 rounded-lg border border-stroke text-xs font-mono overflow-x-auto ml-12">
@@ -567,9 +638,7 @@ export default function Home() {
                       <span className="text-amber-700">s</span> {"=>"}{" "}
                       <span className="text-amber-700">s</span>.count{")"}
                       {"  "}
-                      <span className="text-slate-600">
-                        // Only subscribes to count
-                      </span>
+                      <span className="text-slate-600">{t.step1Comment}</span>
                     </code>
                   </pre>
                 </div>
@@ -580,19 +649,14 @@ export default function Home() {
                       2
                     </div>
                     <div>
-                      <h4 className="font-semibold mb-2">
-                        Automatic Dependency Tracking
-                      </h4>
-                      <p className="text-text-body text-sm">
-                        Statio tracks which state properties your selector
-                        accesses and only triggers updates when those change.
-                      </p>
+                      <h4 className="font-semibold mb-2">{t.step2Title}</h4>
+                      <p className="text-text-body text-sm">{t.step2Desc}</p>
                     </div>
                   </div>
                   <div className="ml-12 p-4 bg-bg-surface rounded-lg border border-stroke">
                     <div className="flex items-center gap-3 text-sm">
                       <div className="font-mono text-text-body">
-                        State Update:
+                        {t.step2StateUpdate}
                       </div>
                       <code className="font-mono text-xs bg-bg-mute px-2 py-1 rounded">
                         {"{ user: newUser }"}
@@ -604,17 +668,17 @@ export default function Home() {
                           ✓
                         </span>
                         <span className="text-text-body">
-                          Components using{" "}
+                          {t.step2Rerender}{" "}
                           <code className="font-mono text-xs">s.user</code>{" "}
-                          re-render
+                          {t.step2ReRender}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-text-disabled">○</span>
                         <span className="text-text-body">
-                          Components using{" "}
+                          {t.step2Rerender}{" "}
                           <code className="font-mono text-xs">s.count</code>{" "}
-                          skip render
+                          {t.step2Skip}
                         </span>
                       </div>
                     </div>
@@ -627,25 +691,20 @@ export default function Home() {
                       3
                     </div>
                     <div>
-                      <h4 className="font-semibold mb-2">
-                        Shallow Equality Checks
-                      </h4>
-                      <p className="text-text-body text-sm">
-                        Selector results are compared using shallow equality. If
-                        the result hasn't changed, no re-render occurs.
-                      </p>
+                      <h4 className="font-semibold mb-2">{t.step3Title}</h4>
+                      <p className="text-text-body text-sm">{t.step3Desc}</p>
                     </div>
                   </div>
                 </div>
               </div>
               {/* Diagram Section */}
               <div className="mt-10 pt-8 border-t border-stroke">
-                <h4 className="font-semibold mb-4">Architecture Diagram</h4>
+                <h4 className="font-semibold mb-4">{t.architectureDiagram}</h4>
                 <div className="bg-bg-surface p-6 rounded-lg border border-stroke">
                   <div className="font-mono text-xs space-y-2 text-text-body">
                     <div className="flex items-center gap-2">
-                      <div className="w-32 px-3 py-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded text-text-body text-center">
-                        Store
+                      <div className="w-32 px-3 py-2 bg-blue-50 border border-blue-200 rounded text-text-body text-center">
+                        {t.diagramStore}
                       </div>
                       <div className="flex-1 border-t-2 border-stroke"></div>
                     </div>
@@ -654,19 +713,21 @@ export default function Home() {
                     </div>
                     <div className="flex items-center gap-2 ml-8">
                       <div className="w-32 px-3 py-2 bg-bg-mute border border-stroke rounded text-center text-text-body">
-                        Selector
+                        {t.diagramSelector}
                       </div>
-                      <div className="text-text-disabled">→ Tracks deps</div>
+                      <div className="text-text-disabled">
+                        {t.diagramTracks}
+                      </div>
                     </div>
                     <div className="flex items-center gap-2 ml-8">
                       <div className="w-2 h-8 border-l-2 border-stroke"></div>
                     </div>
                     <div className="flex items-center gap-2 ml-8">
-                      <div className="w-32 px-3 py-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded text-text-body text-center">
-                        Component
+                      <div className="w-32 px-3 py-2 bg-green-50  border border-green-200 rounded text-text-body text-center">
+                        {t.diagramComponent}
                       </div>
                       <div className="text-text-disabled">
-                        → Renders only when needed
+                        {t.diagramRenders}
                       </div>
                     </div>
                   </div>
@@ -709,7 +770,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8 pt-8 border-t border-stroke text-center text-sm text-text-secondary">
-            Built for developers who value performance and simplicity.
+            {t.footerBuilt}
           </div>
         </div>
       </footer>
